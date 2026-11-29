@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { SiteRecord } from '../../src/lib/record';
+import { panelInFile } from './server';
 
 const record = JSON.parse(readFileSync(new URL('../../generated/record.json', import.meta.url), 'utf8')) as SiteRecord;
 // Routes recorded before the unsupported date claims were withdrawn.
@@ -85,9 +86,7 @@ test.describe('without JavaScript', () => {
         await bookmark.click();
         await expect(page).toHaveURL(new URL(path, page.url()).href);
         if (id === 'Qgjsffz') {
-          const panel = page.locator(`[id="${record.items[id].anchor}"]`);
-          await expect(panel).toBeVisible();
-          await expect(panel.locator('.release-title')).toHaveText(record.items[id].names[lang]!.text);
+          expect((await panelInFile(page, record.items[id].anchor!))?.title).toBe(record.items[id].names[lang]!.text);
         }
       });
     }

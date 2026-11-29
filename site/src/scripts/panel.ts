@@ -2,9 +2,28 @@
  * A release opens in a dialog over the Artist page. The dialog follows the
  * address: following a release's #address opens it, Back closes it, and a
  * shared link opens the page with the release showing.
+ *
+ * The panels are not part of the page: they are fetched, once, when a reader
+ * is about to open one, and kept hidden in #release-panels.
  */
 
 const dialog = document.getElementById('release-dialog') as HTMLDialogElement | null;
+const holder = document.getElementById('release-panels');
+let loading: Promise<void> | null = null;
+
+/** Fetches the page's release panels, if it has any and they are not here yet. */
+function load(): Promise<void> {
+  const src = holder?.dataset.src;
+  if (!holder || !src) return Promise.resolve();
+  loading ??= fetch(src)
+    .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
+    .then((html) => {
+      holder.innerHTML = html;
+      delete holder.dataset.src;
+    })
+    .catch(() => { loading = null; });
+  return loading;
+}
 let opener: HTMLElement | null = null;
 let activePanel: string | null = null;
 let explicitDestination = false;
@@ -22,7 +41,14 @@ function show(panel: HTMLElement) {
   const copy = panel.cloneNode(true) as HTMLElement;
   copy.removeAttribute('id');
   copy.className = 'release-open';
+  const inside = new Set([...copy.querySelectorAll('[id]')].map((el) => el.id));
   for (const el of copy.querySelectorAll('[id]')) el.id = `dialog-${el.id}`;
+  // Citations point at the panel's own sources, which are now in the dialog.
+  for (const link of copy.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+    const id = decodeURIComponent(link.hash.slice(1));
+    if (inside.has(id)) link.setAttribute('href', `#dialog-${id}`);
+    if (link.dataset.quote) link.dataset.quote = link.dataset.quote.split(' ').map((q) => (inside.has(q) ? `dialog-${q}` : q)).join(' ');
+  }
   dialog.setAttribute('aria-labelledby', `dialog-${panel.id}-title`);
   dialog.replaceChildren(copy);
   if (!dialog.open) dialog.showModal();
@@ -30,7 +56,8 @@ function show(panel: HTMLElement) {
   copy.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
 }
 
-function sync() {
+async function sync() {
+  if (location.hash && !panelFor(location.hash)) await load();
   const panel = panelFor(location.hash);
   if (panel) {
     show(panel);
@@ -110,6 +137,18 @@ if (dialog) {
   dialog.addEventListener('click', (event) => {
     const target = event.target as Element;
     const link = target.closest<HTMLAnchorElement>('a[href]');
+    // A link to the release's own sources stays in the dialog and leaves the address alone.
+    const within = link?.hash && link.origin === location.origin && link.pathname === location.pathname
+      ? dialog.querySelector(`[id="${CSS.escape(decodeURIComponent(link.hash.slice(1)))}"]`) : null;
+    if (within && !link!.matches('.cite')) {
+      event.preventDefault();
+      const details = within.closest('details');
+      if (details) details.open = true;
+      const pop = document.getElementById('cite-pop');
+      if (pop?.matches(':popover-open')) pop.hidePopover();
+      within.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (link?.hash && !link.matches('.cite, [data-close]')) explicitDestination = true;
     if (target.closest('[data-close]')) {
       event.preventDefault();
@@ -129,6 +168,10 @@ if (dialog) {
   // never edit the URL: a later click may already be opening another panel.
   addEventListener('hashchange', sync);
   sync();
+  // Fetch the panels as soon as a reader reaches for a release, so the dialog opens without a wait.
+  for (const type of ['pointerover', 'focusin', 'touchstart'] as const) {
+    document.getElementById('recordings')?.addEventListener(type, () => { load(); }, { once: true, passive: true });
+  }
 }
 
 export {};

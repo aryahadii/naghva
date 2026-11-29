@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { localOrigin } from './server';
+import { localOrigin, panelInFile } from './server';
 
 const record = JSON.parse(readFileSync(new URL('../../generated/record.json', import.meta.url), 'utf8'));
 const cases = [
@@ -127,8 +127,12 @@ for (const lang of ['en', 'fa'] as const) for (const javaScriptEnabled of [true,
         await page.goto(`${localOrigin}${pagePath}#${route.id}`, { waitUntil: 'domcontentloaded' });
         await expect(page).toHaveURL(canonical);
       } else {
-        // Native canonical route is in scope. Raw #ID without JS remains a separate limitation.
+        // Without scripts the canonical route still lands on the page whose panels hold the release.
         await page.goto(canonical, { waitUntil: 'domcontentloaded' });
+        expect((await panelInFile(page, anchor))?.title).toBe(item.names[lang].text);
+        const publicRoutes = await (await page.request.get(`${localOrigin}/panels.json`)).json();
+        for (const alias of route.aliases) expect(publicRoutes[alias]).toBe(destination.slice(3));
+        return;
       }
       const panel = () => javaScriptEnabled ? page.locator('#release-dialog[open]')
         : page.locator(`[id="${anchor}"]`);

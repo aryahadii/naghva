@@ -5,14 +5,18 @@ import { textAttrs } from '../lib/html';
 import { strings } from '../lib/i18n';
 import type { Lang } from '../lib/record';
 import { platformKey } from '../lib/platforms';
+import SourceList from './SourceList.astro';
 
 /**
- * A release's panel. It is part of the page, so search engines read it; it
- * has its own address, so it can be shared and Back closes it.
+ * A release's panel, with the sources it cites. Panels are kept apart from
+ * the Artist page and fetched when a reader opens one, so the page search
+ * engines read is about the artist. A panel has its own address, so it can
+ * be shared and Back closes it.
  */
 interface Props { release: ReleaseView; lang: Lang; historical?: boolean }
 const { release: r, lang, historical = false } = Astro.props;
 const t = strings(lang).release;
+const sourcesHeading = strings(lang).artist.sources;
 ---
 
 <section class="release-panel" id={r.anchor} aria-labelledby={`${r.anchor}-title`} data-historical-panel={historical ? 'true' : undefined}>
@@ -51,4 +55,10 @@ const t = strings(lang).release;
 
     </div>
   </div>
+  {r.sources.length > 0 && (
+    <div class="release-sources">
+      <h4 id={`${r.anchor}-sources`}>{sourcesHeading}</h4>
+      <SourceList lang={lang} sources={r.sources} prefix={`${r.anchor}-`} />
+    </div>
+  )}
 </section>

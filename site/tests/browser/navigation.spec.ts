@@ -45,10 +45,12 @@ test('a shared release link opens its panel and citations lead to an expanded so
   await expect(popover).toBeVisible();
   const sourceLink = popover.locator('a').last();
   const source = await sourceLink.getAttribute('href');
+  // A release's sources are part of its panel, so the source opens inside the dialog.
   await sourceLink.click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.locator(source!)).toBeVisible();
-  await expect(page.locator(source!).locator('xpath=ancestor::details')).toHaveAttribute('open', '');
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(artist + hash);
+  await expect(dialog.locator(source!)).toBeInViewport();
+  await expect(dialog.locator(source!).locator('xpath=ancestor::details')).toHaveAttribute('open', '');
 });
 
 test('Sahba’s tracks and programme segments link to their whole records in both languages', async ({ page }) => {

@@ -67,7 +67,8 @@ test('listening URLs combine distinct evidence and render independent citations 
     assert.equal(links.length, 1);
     assert.ok(links[0].references.some((r) => r.quote === extra.quote));
     assert.ok(links[0].citations.includes('class="cite"'));
-    assert.ok(view.sources.some((s) => s.quotes.some((q) => q.quote === extra.quote)));
+    // A release cites its sources in its own panel.
+    assert.ok(panel.sources.some((s) => s.quotes.some((q) => q.quote === extra.quote)));
   }
 });
 test('a dated programme segment does not say Released in either language', () => {

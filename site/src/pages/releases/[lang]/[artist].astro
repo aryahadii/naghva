@@ -1,0 +1,26 @@
+---
+import ReleasePanel from '../../../components/ReleasePanel.astro';
+import { artistView } from '../../../lib/artist';
+import { artistPages, catalogueReleasesOf, LANGS, loadRecord, panelReleasesOf, type Lang } from '../../../lib/record';
+
+/**
+ * An Artist page's release panels, on their own. The page fetches them when a
+ * reader opens a release, so they stay out of what search engines read as the
+ * page. robots.txt keeps crawlers away from these files.
+ */
+export const partial = true;
+
+export function getStaticPaths() {
+  const record = loadRecord();
+  return LANGS.flatMap((lang) => artistPages(record)
+    .filter((a) => panelReleasesOf(record, a, catalogueReleasesOf(record, a)).length)
+    .map((a) => ({ params: { lang, artist: a.page }, props: { id: a.id } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const record = loadRecord();
+const artist = record.items[Astro.props.id];
+const view = artistView(record, artist, lang);
+---
+
+{view.releasePanels.map((r) => <ReleasePanel release={r} lang={lang} historical={!view.releases.some((shown) => shown.item.id === r.item.id)} />)}

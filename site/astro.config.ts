@@ -22,7 +22,11 @@ export default defineConfig({
     freshness(),
     sitemap({
       // The root only sends visitors on to a language, and the 404 page is no page at all.
-      filter: (page) => new URL(page).pathname !== '/' && !page.endsWith('/404/') && !new URL(page).pathname.endsWith('/search/'),
+      // Release panels are fetched by Artist pages, not pages of their own.
+      filter: (page) => {
+        const path = decodeURI(new URL(page).pathname);
+        return path !== '/' && !path.endsWith('/404/') && !path.endsWith('/search/') && !path.startsWith('/releases/');
+      },
       i18n: { defaultLocale: 'en', locales: { en: 'en', fa: 'fa' } },
       serialize: (item) => {
         const date = lastmod.get(decodeURI(new URL(item.url).pathname));
