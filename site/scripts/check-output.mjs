@@ -47,6 +47,8 @@ function walk(dir) {
 walk(dist);
 if (panelFiles.size && !readFileSync(join(dist, 'robots.txt'), 'utf8').split('\n').includes('Disallow: /releases/'))
   problems.push('robots.txt: crawlers must be kept out of /releases/');
+// A page is checked as readers with scripts see it: with its panels in place.
+// The served HTML itself has no release ids.
 const withPanels = (path, html) => html + (panelFiles.get(`/releases${path}`) ?? '');
 for (const path of panelFiles.keys()) {
   const page = pages.get(path.slice('/releases'.length)) ?? '';

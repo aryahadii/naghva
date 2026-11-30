@@ -1,6 +1,7 @@
 /**
  * A citation shows its source and quote in place, so checking a source
- * doesn't lose your place. Without scripts it links to the Sources list.
+ * doesn't lose your place. Without scripts an article's citation links to the
+ * Sources list; a release's citations live in its fetched panel.
  */
 
 const pop = document.getElementById('cite-pop') as HTMLElement | null;
