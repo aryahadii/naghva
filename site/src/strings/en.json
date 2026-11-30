@@ -139,6 +139,8 @@
     "failed": "This browser couldn't make the image."
   },
   "release": {
+    "loading": "Loading…",
+    "loadFailed": "This release's details couldn't be loaded. Check your connection and try again.",
     "trackOf": "Track of",
     "segmentOf": "Programme segment of",
     "trackDate": "Track date",

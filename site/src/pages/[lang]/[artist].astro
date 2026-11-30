@@ -110,7 +110,7 @@ const contents = [
           </ol>
         </section>
       )}
-      {view.releasePanels.length > 0 && <div id="release-panels" hidden data-src={panelsAddress(lang, artist.page!)}></div>}
+      {view.releasePanels.length > 0 && <div id="release-panels" hidden data-src={panelsAddress(lang, artist.page!)} data-tag={t.release.release} data-close={t.release.close} data-loading={t.release.loading} data-failed={t.release.loadFailed}></div>}
 
       {(view.sections.length > 0 || view.articleElsewhere) && (
         <section class="section" id="life" aria-labelledby="life-title">

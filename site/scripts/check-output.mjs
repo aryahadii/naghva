@@ -53,6 +53,10 @@ for (const path of panelFiles.keys()) {
   if (attr(tags(page, 'div').find((tag) => attr(tag, 'id') === 'release-panels') ?? '', 'data-src') !== path)
     problems.push(`${path}: release panels no Artist page fetches`);
 }
+for (const [path, html] of pages) {
+  const src = attr(tags(html, 'div').find((tag) => attr(tag, 'id') === 'release-panels') ?? '', 'data-src');
+  if (src && !panelFiles.has(src)) problems.push(`${path}: fetches release panels that were not built: ${src}`);
+}
 
 // Search results can composite icons on white even in dark mode.
 const favicon = sharp(join(dist, 'favicon.png'));

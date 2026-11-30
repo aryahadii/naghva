@@ -49,6 +49,7 @@ function show(panel: HTMLElement) {
     if (inside.has(id)) link.setAttribute('href', `#dialog-${id}`);
     if (link.dataset.quote) link.dataset.quote = link.dataset.quote.split(' ').map((q) => (inside.has(q) ? `dialog-${q}` : q)).join(' ');
   }
+  dialog.removeAttribute('aria-label');
   dialog.setAttribute('aria-labelledby', `dialog-${panel.id}-title`);
   dialog.replaceChildren(copy);
   if (!dialog.open) dialog.showModal();
@@ -56,8 +57,50 @@ function show(panel: HTMLElement) {
   copy.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
 }
 
+/** Whether the address names nothing on the page yet, so it may be a release in the panels file. */
+function unknown(hash: string): boolean {
+  try { return Boolean(hash) && !document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return false; }
+}
+
+/** A card on this page opens the release this address names. */
+function hasCard(hash: string): boolean {
+  return [...document.querySelectorAll<HTMLAnchorElement>('[data-release]')].some((card) => card.hash === hash);
+}
+
+/** The dialog while the panels load, or when they could not: the reader sees at once that the click was heard. */
+function notice(text: string) {
+  if (!dialog || !holder) return;
+  activePanel = decodeURIComponent(location.hash.slice(1));
+  const box = document.createElement('div');
+  box.className = 'release-open';
+  const bar = document.createElement('div');
+  bar.className = 'panel-bar';
+  bar.append(
+    Object.assign(document.createElement('span'), { className: 'tag', textContent: holder.dataset.tag ?? '' }),
+    Object.assign(document.createElement('a'), { className: 'pill', href: '#recordings', textContent: holder.dataset.close ?? '' }),
+  );
+  bar.lastElementChild!.setAttribute('data-close', '');
+  const message = Object.assign(document.createElement('p'), { className: 'release-notice', textContent: text });
+  message.setAttribute('role', 'status');
+  box.append(bar, message);
+  dialog.removeAttribute('aria-labelledby');
+  dialog.setAttribute('aria-label', holder.dataset.tag ?? '');
+  dialog.replaceChildren(box);
+  if (!dialog.open) dialog.showModal();
+  bar.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
+}
+
 async function sync() {
-  if (location.hash && !panelFor(location.hash)) await load();
+  if (unknown(location.hash) && holder?.dataset.src) {
+    const card = hasCard(location.hash);
+    if (card) notice(holder.dataset.loading ?? '');
+    await load();
+    // The panels could not be fetched: say so, and leave the address for Close to undo.
+    if (holder.dataset.src && card && hasCard(location.hash)) {
+      notice(holder.dataset.failed ?? '');
+      return;
+    }
+  }
   const panel = panelFor(location.hash);
   if (panel) {
     show(panel);
@@ -147,6 +190,8 @@ if (dialog) {
       const pop = document.getElementById('cite-pop');
       if (pop?.matches(':popover-open')) pop.hidePopover();
       within.scrollIntoView({ block: 'center' });
+      (within as HTMLElement).tabIndex = -1;
+      (within as HTMLElement).focus({ preventScroll: true });
       return;
     }
     if (link?.hash && !link.matches('.cite, [data-close]')) explicitDestination = true;
@@ -169,7 +214,7 @@ if (dialog) {
   addEventListener('hashchange', sync);
   sync();
   // Fetch the panels as soon as a reader reaches for a release, so the dialog opens without a wait.
-  for (const type of ['pointerover', 'focusin', 'touchstart'] as const) {
+  for (const type of ['pointerover', 'focusin'] as const) {
     document.getElementById('recordings')?.addEventListener(type, () => { load(); }, { once: true, passive: true });
   }
 }

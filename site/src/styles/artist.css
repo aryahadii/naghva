@@ -123,10 +123,7 @@ html[lang=fa] .lead { font-size: 1.15rem }
 .article h2 { font: 500 clamp(2rem, 2.8vw, 2.5rem)/1.15 var(--serif) }
 html[lang=fa] .article h2 { font: 700 clamp(1.65rem, 2.25vw, 2rem)/1.55 'Farhang2', serif }
 
-/* A release's panel. Without scripts it opens in place over the page when its address is followed; with them it opens as a dialog. */
-.release-panel:not(:target) { display: none }
-.release-panel:target { position: fixed; inset: 5vh max(16px, 50% - 470px) auto; z-index: 70; max-height: 90vh; overflow: auto; border-radius: 24px; background: var(--night); box-shadow: 0 0 0 100vmax rgb(8 9 14 / .74), 0 50px 120px -30px rgb(0 0 0 / .9) }
-html.js .release-panel:target { display: none }
+/* A release's panel, fetched with the page's other panels, opens as a dialog. */
 html:has(.release-dialog[open]) { overflow: hidden }
 .release-open .panel-bar { position: sticky; top: 0; z-index: 1; background: var(--night) }
 .panel-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; padding-inline: 30px 18px }
@@ -138,7 +135,9 @@ html[lang=fa] .release-title, .release-title:lang(fa) { font: 700 clamp(2rem, 3.
 .release-alt { margin-top: 10px; font-size: 16px; color: var(--ivory-2) }
 .release-alt:lang(fa) { font: 700 1.2rem/1.6 'Farhang2', serif }
 .release-sources { padding: 0 30px 32px }
+.release-notice { padding: 8px 30px 40px; color: var(--ivory-2) }
 .release-sources h4 { padding-top: 16px; margin-bottom: 8px; font-size: 12px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--ivory-3); background: var(--rule) top / 100% 1px no-repeat }
+html[lang=fa] .release-sources h4 { letter-spacing: 0; font-size: 13px }
 .release-facts { display: grid; gap: 12px; margin-top: 22px; padding-top: 16px; background: var(--rule) top / 100% 1px no-repeat }
 .release-facts div { display: grid; gap: 2px }
 .release-facts dt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ivory-3) }
@@ -219,7 +218,6 @@ a.source-title:hover { color: var(--coral-hi) }
   .infobox { padding: 16px 20px 4px }
   .section { padding-top: 56px }
   .release-sources { padding: 0 22px 26px }
-  .release-panel:target { inset: auto 0 0; max-height: 92vh; border-radius: 22px 22px 0 0 }
   .release-detail { grid-template-columns: 1fr; gap: 22px; padding: 4px 22px 26px }
   .release-detail .cover, .release-cover { max-width: 160px }
 }
