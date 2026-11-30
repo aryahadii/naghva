@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { localOrigin } from './server';
+import { localOrigin, panelInFile } from './server';
 
 const record = JSON.parse(readFileSync(new URL('../../generated/record.json', import.meta.url), 'utf8'));
 const id = 'Q6vpjsn';
@@ -28,8 +28,17 @@ for (const lang of ['en', 'fa']) {
         const page = await context.newPage();
         const destination = `/${lang}/nazanin-noori-k45/#${panelAnchor}`;
         const panel = () => javaScriptEnabled ? page.locator('#release-dialog[open]') : page.locator(`#${panelAnchor}`);
-        // The canonical panel works without scripts; stable-ID aliases use the existing script redirect.
-        for (const hash of javaScriptEnabled ? [panelAnchor, id] : [panelAnchor]) {
+        // Without scripts the panel cannot open, but its page's panels file still holds it.
+        if (!javaScriptEnabled) {
+          await page.goto(`/${lang}/nazanin-noori-k45/#${panelAnchor}`);
+          const inFile = await panelInFile(page, panelAnchor);
+          expect(inFile?.title).toBe('Phaidras Liebe');
+          expect(inFile?.meta).toBe(0);
+          expect(inFile?.text).toMatch(/Nazanin Noori|نازنین نوری/);
+          expect(inFile?.text).toContain('Robert Borgmann');
+        }
+        // Stable-ID aliases use the existing script redirect.
+        for (const hash of javaScriptEnabled ? [panelAnchor, id] : []) {
           await page.goto(`/${lang}/nazanin-noori-k45/#${hash}`);
           await expect(panel()).toBeVisible();
           await expect(panel().locator('.release-title')).toHaveText('Phaidras Liebe');
@@ -47,8 +56,10 @@ for (const lang of ['en', 'fa']) {
           await bookmark.click();
         }
         await expect(page).toHaveURL(`${localOrigin}${destination}`);
-        await expect(panel().locator('.release-title')).toHaveText('Phaidras Liebe');
-        await expect(panel().locator('.release-meta')).toHaveCount(0);
+        if (javaScriptEnabled) {
+          await expect(panel().locator('.release-title')).toHaveText('Phaidras Liebe');
+          await expect(panel().locator('.release-meta')).toHaveCount(0);
+        }
         await page.goto(`/${lang}/timeline/?artist=nazanin-noori-k45&kind=life#${premiere[0].anchor}`);
         const moment = page.locator(`#${premiere[0].anchor}`);
         await expect(moment).toBeVisible();

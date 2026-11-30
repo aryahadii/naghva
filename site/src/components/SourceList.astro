@@ -4,13 +4,16 @@ import { dateHtml, esc, langAttrs } from '../lib/html';
 import { fill, num, plural, strings } from '../lib/i18n';
 import type { Lang } from '../lib/record';
 
-/** Every source the page cites, numbered, each with the quotes the page rests on. */
-interface Props { lang: Lang; sources: CitedSource[] }
-const { lang, sources } = Astro.props;
+/**
+ * Numbered sources, each with the quotes it is cited for. The page's own list
+ * folds after a few; a release panel's list is short and shows them all.
+ */
+interface Props { lang: Lang; sources: CitedSource[]; prefix?: string; folds?: boolean }
+const { lang, sources, prefix = '', folds = false } = Astro.props;
 const t = strings(lang).cite;
 /** Sources shown before the reader asks for the rest. */
 const SHOWN = 5;
-const folds = sources.length > SHOWN + 1;
+const folding = folds && sources.length > SHOWN + 1;
 const title = (c: CitedSource) => {
   // Titles often mix scripts (“Golsa: سایه”), so their direction comes from their first letter.
   const language = c.source.language ?? lang;
@@ -29,9 +32,9 @@ const details = (c: CitedSource) => {
 };
 ---
 
-<ol class="source-list" id="source-list" data-folds={folds ? '' : undefined}>
+<ol class="source-list" id={folds ? 'source-list' : undefined} data-folds={folding ? '' : undefined}>
   {sources.map((c, i) => (
-    <li id={`source-${c.n}`} class={folds && i >= SHOWN ? 'source-extra' : undefined}>
+    <li id={`${prefix}source-${c.n}`} class={folding && i >= SHOWN ? 'source-extra' : undefined}>
       <span class="source-num">{num(lang, c.n)}</span>
       <div>
         <Fragment set:html={title(c) + details(c)} />
@@ -45,12 +48,6 @@ const details = (c: CitedSource) => {
     </li>
   ))}
 </ol>
-{folds && (
+{folding && (
   <button class="pill needs-js source-more" id="source-more" aria-expanded="false" aria-controls="source-list" data-more={fill(t.more, { count: num(lang, sources.length) })} data-less={t.less}>{fill(t.more, { count: num(lang, sources.length) })}</button>
 )}
-
-<div class="cite-pop" id="cite-pop" popover role="dialog" aria-label={fill(t.source, { n: '' }).trim()} data-open={t.open} data-in-sources={t.inSources}></div>
-
-<script>
-  import '../scripts/citations';
-</script>

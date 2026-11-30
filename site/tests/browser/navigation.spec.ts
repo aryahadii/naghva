@@ -45,10 +45,12 @@ test('a shared release link opens its panel and citations lead to an expanded so
   await expect(popover).toBeVisible();
   const sourceLink = popover.locator('a').last();
   const source = await sourceLink.getAttribute('href');
+  // A release's sources are part of its panel, so the source opens inside the dialog.
   await sourceLink.click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.locator(source!)).toBeVisible();
-  await expect(page.locator(source!).locator('xpath=ancestor::details')).toHaveAttribute('open', '');
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(artist + hash);
+  await expect(dialog.locator(source!)).toBeInViewport();
+  await expect(dialog.locator(source!).locator('xpath=ancestor::details')).toHaveAttribute('open', '');
 });
 
 test('Sahba’s tracks and programme segments link to their whole records in both languages', async ({ page }) => {
@@ -143,4 +145,42 @@ test('every page header links to the code on GitHub, in both languages', async (
     await expect(link).toHaveAttribute('href', 'https://github.com/aryahadii/naghva');
     await expect(link).toHaveAccessibleName(path.startsWith('/fa/') ? 'نغوا در گیت‌هاب' : 'Naghva on GitHub');
   }
+});
+
+test('a release that cannot be fetched says so, and Close undoes the address', async ({ page }) => {
+  await page.route('**/releases/**', (route) => route.abort());
+  await page.goto(artist);
+  const card = page.locator('[data-release]').first();
+  await card.click();
+  const dialog = page.locator('#release-dialog');
+  await expect(dialog.locator('.release-notice')).toHaveText(/couldn't be loaded/);
+  await dialog.locator('[data-close]').click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page).toHaveURL(new URL(artist, localOrigin).href);
+  await expect(card).toBeFocused();
+  // The panels load once the connection is back.
+  await page.unroute('**/releases/**');
+  await card.click();
+  await expect(dialog.locator('.release-title')).toBeVisible();
+});
+
+test('page sections and citations do not fetch the release panels', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (request) => { if (request.url().includes('/releases/')) fetched.push(request.url()); });
+  await page.goto(`${artist}#life`);
+  await page.goto(`${artist}#sources`);
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await page.waitForTimeout(300);
+  expect(fetched).toEqual([]);
+});
+
+test('a source opened from a release stays in the dialog and takes focus', async ({ page }) => {
+  await page.goto(artist);
+  await page.locator('[data-release]').first().click();
+  const dialog = page.locator('#release-dialog');
+  await dialog.locator('.cite').first().click();
+  const link = page.locator('#cite-pop a').last();
+  const target = await link.getAttribute('href');
+  await link.click();
+  await expect(dialog.locator(target!)).toBeFocused();
 });

@@ -27,14 +27,38 @@ if (!existsSync(identity) || JSON.parse(readFileSync(identity, 'utf8')).sha !== 
   problems.push('build.json: artifact commit SHA is missing or incorrect');
 }
 
+const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'g'))].map((m) => m[0]);
+
+// An Artist page's release panels are kept in /releases/<lang>/<page>/ and
+// fetched into the page when a reader opens one. They are checked as part of
+// the page they belong to.
+const panelFiles = new Map();
 function walk(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) walk(path);
-    else if (name.endsWith('.html')) pages.set('/' + relative(dist, path).replace(/index\.html$/, ''), readFileSync(path, 'utf8'));
+    else if (name.endsWith('.html')) {
+      const address = '/' + relative(dist, path).replace(/index\.html$/, '');
+      (address.startsWith('/releases/') ? panelFiles : pages).set(address, readFileSync(path, 'utf8'));
+    }
   }
 }
 walk(dist);
+if (panelFiles.size && !readFileSync(join(dist, 'robots.txt'), 'utf8').split('\n').includes('Disallow: /releases/'))
+  problems.push('robots.txt: crawlers must be kept out of /releases/');
+// A page is checked as readers with scripts see it: with its panels in place.
+// The served HTML itself has no release ids.
+const withPanels = (path, html) => html + (panelFiles.get(`/releases${path}`) ?? '');
+for (const path of panelFiles.keys()) {
+  const page = pages.get(path.slice('/releases'.length)) ?? '';
+  if (attr(tags(page, 'div').find((tag) => attr(tag, 'id') === 'release-panels') ?? '', 'data-src') !== path)
+    problems.push(`${path}: release panels no Artist page fetches`);
+}
+for (const [path, html] of pages) {
+  const src = attr(tags(html, 'div').find((tag) => attr(tag, 'id') === 'release-panels') ?? '', 'data-src');
+  if (src && !panelFiles.has(src)) problems.push(`${path}: fetches release panels that were not built: ${src}`);
+}
 
 // Search results can composite icons on white even in dark mode.
 const favicon = sharp(join(dist, 'favicon.png'));
@@ -61,8 +85,6 @@ for (const lang of ['en', 'fa']) {
     problems.push(`${lang}: query results must be noindex`);
 }
 
-const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
-const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'g'))].map((m) => m[0]);
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 // Compatibility fragments must survive every published-language build.
 for (const lang of ['en', 'fa']) {
@@ -127,12 +149,13 @@ for (const path of ['/', '/en/', '/fa/']) {
 
 function resolve(path) {
   const clean = decodeURIComponent(path);
-  if (pages.has(clean)) return pages.get(clean);
+  if (pages.has(clean)) return withPanels(clean, pages.get(clean));
   if (existsSync(join(dist, clean)) && statSync(join(dist, clean)).isFile()) return '';
   return null;
 }
 
-for (const [path, html] of pages) {
+for (const [path, page] of pages) {
+  const html = withPanels(path, page);
   const icons = tags(html, 'link').filter((l) => attr(l, 'rel') === 'icon');
   if (!icons.some((l) => attr(l, 'href') === '/favicon.png' && attr(l, 'type') === 'image/png' && attr(l, 'sizes') === '96x96'))
     problems.push(`${path}: missing search-compatible PNG favicon`);

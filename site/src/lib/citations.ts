@@ -17,8 +17,10 @@ export class Citations {
 
   private record: SiteRecord;
   private lang: Lang;
+  /** Put before every id this numbering makes, so several numberings can share a page. */
+  readonly prefix: string;
 
-  constructor(record: SiteRecord, lang: Lang) { this.record = record; this.lang = lang; }
+  constructor(record: SiteRecord, lang: Lang, prefix = '') { this.record = record; this.lang = lang; this.prefix = prefix; }
 
   private register(ref: Reference): { n: number; quote: string } | null {
     const source = this.record.sources[ref.source];
@@ -31,7 +33,7 @@ export class Citations {
     const key = `${ref.source}\n${ref.quote}\n${ref.locator ?? ''}`;
     let quote = this.quotes.get(key);
     if (!quote) {
-      quote = { ...ref, id: `q${this.quotes.size + 1}` };
+      quote = { ...ref, id: `${this.prefix}q${this.quotes.size + 1}` };
       this.quotes.set(key, quote);
       cited.quotes.push(quote);
     }
@@ -49,7 +51,7 @@ export class Citations {
     const links = [...bySource].map(([n, quotes]) => {
       const shown = num(this.lang, n);
       const label = fill(strings(this.lang).cite.source, { n: shown });
-      return `<a class="cite" href="#source-${n}" data-quote="${[...quotes].join(' ')}" aria-label="${esc(label)}">${shown}</a>`;
+      return `<a class="cite" href="#${this.prefix}source-${n}" data-quote="${[...quotes].join(' ')}" aria-label="${esc(label)}">${shown}</a>`;
     });
     return `<sup class="cites">${links.join('')}</sup>`;
   }

@@ -245,7 +245,8 @@ test('listening citations remain independent from platform links and preserve so
   await links.locator('.cite').first().click();
   await expect(page.locator('#cite-pop')).toBeVisible();
   const source = page.locator('#cite-pop a').last(); const destination = await source.getAttribute('href');
-  await source.click(); await expect(dialog).not.toBeVisible();
-  await expect(page.locator(destination!)).toBeInViewport();
+  // A release's sources are part of its panel, so the source opens inside the dialog.
+  await source.click(); await expect(dialog).toBeVisible();
+  await expect(dialog.locator(destination!)).toBeInViewport();
   expect(await card.evaluate((el) => el === document.activeElement)).toBe(false);
 });

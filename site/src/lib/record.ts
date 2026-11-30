@@ -333,3 +333,6 @@ export function withoutEpMarker(title: Text): Text {
 export function artistPages(record: SiteRecord): Item[] {
   return record.artists.map((id) => record.items[id]).filter((x): x is Item => Boolean(x?.page));
 }
+
+/** Where an Artist page's release panels are kept, fetched when a reader opens one. */
+export const panelsAddress = (lang: Lang, page: string) => `/releases/${lang}/${page}/`;

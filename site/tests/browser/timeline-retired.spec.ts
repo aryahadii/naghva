@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { localOrigin } from './server';
+import { localOrigin, panelInFile } from './server';
 
 const record = JSON.parse(readFileSync(new URL('../../generated/record.json', import.meta.url), 'utf8'));
 const expected = {"entry-e6879f702e1f68148ce1": "Q2vsxkx", "entry-727434edb44a9228c1f6": "Q388559", "entry-d283236df4fb912d28f9": "Q656qrq", "entry-6a4dd2b789a49847361e": "Qfdn32e", "entry-1a6a97a9ffe40f79beff": "Qsaqv4p", "entry-6f29d7f3a00208126408": "Qvpzabm"};
@@ -34,6 +34,12 @@ for (const lang of ['en', 'fa']) {
             await fallback.click();
           }
           await expect(page).toHaveURL(`${localOrigin}${destination}`);
+          if (!javaScriptEnabled) {
+            const inFile = await panelInFile(page, item.anchor);
+            expect(inFile?.title).toBe(item.names[lang].text);
+            expect(inFile?.meta).toBe(0);
+            continue;
+          }
           const panel = javaScriptEnabled ? page.locator('#release-dialog[open]') : page.locator(`#${item.anchor}`);
           await expect(panel).toBeVisible();
           await expect(panel.locator('.release-title')).toHaveText(item.names[lang].text);

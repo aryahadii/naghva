@@ -27,6 +27,8 @@ export interface ReleaseView {
   with: string | null;
   facts: Fact[];
   listen: ListenLink[];
+  /** The sources this release's panel cites, numbered for the panel alone. */
+  sources: CitedSource[];
   /** Plain titles of the tracks folded into this card, for the shelf filter. */
   trackNames: string[];
 }
@@ -211,8 +213,11 @@ export function artistView(
     { heading: s.heading, anchor: anchors[i], html: renderArticle(s.markdown, lang, article!.notes, cites) }
   ));
 
-  // Recordings: each release's panel, with its own sources numbered after the article's.
+  // Recordings: each release's panel, with its own sources, numbered from one.
+  // Panels are fetched only when a reader opens one, so they carry their sources with them.
   const releaseViews: ReleaseView[] = panelReleases.map((r) => {
+    const anchor = r.anchor ?? r.id;
+    const cites = new Citations(record, lang, `${anchor}-`);
     const cover = captioned(lang, imageOf(r, 'cover art', COVER_WIDTHS), 'cover', cites);
     const dates = live(r.statements['release date']).filter((s) => isDate(s.value));
     const values = releaseDates(r);
@@ -275,7 +280,7 @@ export function artistView(
     }));
     return {
       item: r,
-      anchor: r.anchor ?? r.id,
+      anchor,
       title: nameOf(r, lang),
       other: otherName(r, lang),
       cover,
@@ -285,6 +290,7 @@ export function artistView(
         { names: list(lang, others.map((p) => nameHtml(nameOf(p, lang), lang))) }) : null,
       facts: factsOf,
       listen,
+      sources: cites.list(),
       trackNames: tracks.flatMap((track) => [nameOf(track, lang).text, otherName(track, lang)?.text ?? '']).filter(Boolean),
     };
   });

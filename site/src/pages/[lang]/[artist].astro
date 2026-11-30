@@ -4,7 +4,6 @@ import Page from '../../layouts/Page.astro';
 import Contents from '../../components/Contents.astro';
 import Infobox from '../../components/Infobox.astro';
 import ReleaseCard from '../../components/ReleaseCard.astro';
-import ReleasePanel from '../../components/ReleasePanel.astro';
 import ShelfControls from '../../components/ShelfControls.astro';
 import SourceList from '../../components/SourceList.astro';
 import ShareButton from '../../components/ShareButton.astro';
@@ -12,10 +11,10 @@ import gardenRail from '../../assets/art/garden-rail.png';
 import { artistView } from '../../lib/artist';
 import { nameHtml, textAttrs } from '../../lib/html';
 import { addressOf, imageOf, PHOTO_WIDTHS, sizeOf } from '../../lib/images';
-import { other, parts, plural, strings } from '../../lib/i18n';
+import { fill, other, parts, plural, strings } from '../../lib/i18n';
 import { suggestUrl } from '../../lib/suggest';
 import { artistJsonLd } from '../../lib/jsonld';
-import { artistPages, LANGS, loadRecord, nameOf, recordingDate, url, type Lang } from '../../lib/record';
+import { artistPages, LANGS, loadRecord, nameOf, panelsAddress, recordingDate, url, type Lang } from '../../lib/record';
 import '../../styles/shelf.css';
 import { fold } from '../../lib/search';
 import { compareDates } from '../../lib/catalogue';
@@ -111,7 +110,7 @@ const contents = [
           </ol>
         </section>
       )}
-      {view.releasePanels.map((r) => <ReleasePanel release={r} lang={lang} historical={!view.releases.some((shown) => shown.item.id === r.item.id)} />)}
+      {view.releasePanels.length > 0 && <div id="release-panels" hidden data-src={panelsAddress(lang, artist.page!)} data-tag={t.release.release} data-close={t.release.close} data-loading={t.release.loading} data-failed={t.release.loadFailed}></div>}
 
       {(view.sections.length > 0 || view.articleElsewhere) && (
         <section class="section" id="life" aria-labelledby="life-title">
@@ -157,7 +156,7 @@ const contents = [
           <header class="section-head">
             <h2 id="sources-title">{t.artist.sources}</h2>
           </header>
-          <SourceList lang={lang} sources={view.sources} />
+          <SourceList lang={lang} sources={view.sources} folds />
         </section>
       )}
       <p class="suggest-line">{parts(t.artist.suggestLine).map((p) => (typeof p === 'string' ? p : <a class="text-link" href={suggest} rel="nofollow">{t.artist.suggestEdit}</a>))}</p>
@@ -165,6 +164,7 @@ const contents = [
   </div>
 
   <dialog id="release-dialog" class="release-dialog"></dialog>
+  <div class="cite-pop" id="cite-pop" popover role="dialog" aria-label={fill(t.cite.source, { n: '' }).trim()} data-open={t.cite.open} data-in-sources={t.cite.inSources}></div>
   {view.photo && (
     <dialog id="photo-dialog" class="photo-dialog" aria-label={name}>
       <form method="dialog"><button class="pill photo-close">{t.release.close}</button></form>
@@ -175,6 +175,7 @@ const contents = [
     import '../../scripts/shelf';
     import '../../scripts/catalogue';
     import '../../scripts/panel';
+    import '../../scripts/citations';
     import '../../scripts/photo';
   </script>
 </Page>
