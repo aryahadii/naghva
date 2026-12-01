@@ -27,22 +27,22 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@astrojs/preact": "^6.1.5",
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/sitemap": "^3.7.6",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
     "@fontsource/vazirmatn": "^5.3.0",
-    "astro": "^7.4.11",
-    "marked": "^18.2.0",
-    "posthog-js": "1.447.14",
+    "astro": "^7.4.13",
+    "marked": "^18.3.0",
+    "posthog-js": "1.455.4",
     "preact": "^11.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "aws4fetch": "1.0.20",
     "sharp": "^0.35.5",
     "typescript": "^6.0.3",
-    "wrangler": "^4.160.1"
+    "wrangler": "^4.169.0"
   }
 }
