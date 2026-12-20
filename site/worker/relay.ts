@@ -24,14 +24,19 @@ export function visitorCountry(request: Request): string | undefined {
   return country && /^[A-Z]{2}$/.test(country) && country !== 'XX' ? country : undefined;
 }
 
-async function readPayload(body: ArrayBuffer, gzip: boolean): Promise<unknown> {
+function fromBase64(encoded: string): string {
+  const binary = atob(encoded);
+  return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+}
+
+async function readPayload(body: ArrayBuffer, gzip: boolean, base64: boolean): Promise<unknown> {
   let text = gzip
     ? await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
     : new TextDecoder().decode(body);
-  if (text.startsWith('data=')) {
-    const binary = atob(new URLSearchParams(text).get('data') ?? '');
-    text = new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
-  }
+  // Form posts carry data=<base64>; beacons from newer posthog-js carry the
+  // bare base64 as text/plain.
+  if (text.startsWith('data=')) text = fromBase64(new URLSearchParams(text).get('data') ?? '');
+  else if (base64) text = fromBase64(text.trim());
   return JSON.parse(text);
 }
 
@@ -80,7 +85,8 @@ export async function relay(request: Request): Promise<Response> {
     const gzip = (bytes[0] === 0x1f && bytes[1] === 0x8b) ||
       url.searchParams.get('compression') === 'gzip-js' || request.headers.get('content-encoding') === 'gzip';
     try {
-      body = JSON.stringify(addCountry(await readPayload(body, gzip), country));
+      const base64 = url.searchParams.get('compression') === 'base64';
+      body = JSON.stringify(addCountry(await readPayload(body, gzip, base64), country));
       // The rewritten body is plain JSON whatever the browser sent.
       url.searchParams.delete('compression');
       headers.delete('content-encoding');
