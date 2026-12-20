@@ -74,6 +74,8 @@ test('events get the visitor country from Cloudflare, in every body format posth
     // What browsers actually send: gzip with no query flag or encoding header.
     ['https://naghva.com/relay/e/', gzipSync(json), {}],
     ['https://naghva.com/relay/e/?compression=base64', `data=${encodeURIComponent(Buffer.from(json).toString('base64'))}`, {}],
+    // Beacons post the bare base64, without the form field.
+    ['https://naghva.com/relay/e/?compression=base64', Buffer.from(json).toString('base64'), {}],
     ['https://naghva.com/relay/batch/', JSON.stringify({ batch: events }), {}],
   ];
   for (const [url, body, headers] of bodies) await relay(post(url, body, { 'content-type': 'text/plain', ...headers }, 'IR'));
