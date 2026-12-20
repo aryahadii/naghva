@@ -134,7 +134,7 @@ references:
 
 در [«آهسته»](/fa/kabin-fwf/#ahesteh-feat-dariush-azar-yz5)، شعر، آهنگسازی و تنظیم از کابین است و داریوش آذر آن را می‌خواند.[^ahesteh-writing][^ahesteh-vocals] در [«مَرا بِخوان»](/fa/kabin-fwf/#mara-bekhan-5bj) نیز کابین شعر و موسیقی را نوشته و هاله سیفی زاده آواز خوانده است.[^mara]
 
-همکاری با سیفی زاده در ای‌پی شش‌قطعه‌ای [«میخواهمت»](/fa/kabin-fwf/#mikhahamat-an4) ادامه یافت. در این مجموعه، او در آهنگسازیِ قطعهٔ هم‌نام مجموعه و «Dayere Soda» با آیین احمدی فر سهیم است.[^ep-name][^ep-tracks][^ep-title-composition][^ep-dayere-composition] همکاری با آذر هم به «آهسته» محدود نماند؛ او در تک‌آهنگ [*Shekastehtar*](/fa/kabin-fwf/#shekastehtar-feat-dariush-azar-bj5) نیز آواز خوانده است.[^shekastehtar-vocals][^shekastehtar-billing]
+همکاری با سیفی زاده در ای‌پی شش‌قطعه‌ای [«میخواهمت»](/fa/kabin-fwf/#mikhahamat-an4) ادامه یافت. در این مجموعه، او در آهنگسازیِ قطعهٔ هم‌نام مجموعه و «Dayere Soda» با آیین احمدی‌فر سهیم است.[^ep-name][^ep-tracks][^ep-title-composition][^ep-dayere-composition] همکاری با آذر هم به «آهسته» محدود نماند؛ او در تک‌آهنگ [*Shekastehtar*](/fa/kabin-fwf/#shekastehtar-feat-dariush-azar-bj5) نیز آواز خوانده است.[^shekastehtar-vocals][^shekastehtar-billing]
 
 ## از «نوبهاری» تا «مغناطیس»
 
