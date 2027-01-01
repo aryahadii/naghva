@@ -29,20 +29,20 @@
   "dependencies": {
     "@astrojs/preact": "^6.1.7",
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/dm-sans": "^5.3.1",
-    "@fontsource-variable/newsreader": "^5.3.1",
-    "@fontsource/vazirmatn": "^5.3.1",
-    "astro": "^7.5.2",
-    "marked": "^18.4.2",
-    "posthog-js": "1.467.2",
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource/vazirmatn": "^6.0.1",
+    "astro": "^7.5.4",
+    "marked": "^18.4.5",
+    "posthog-js": "1.467.15",
     "preact": "^11.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "aws4fetch": "1.0.20",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "wrangler": "^4.175.0"
+    "wrangler": "^4.177.0"
   }
 }
